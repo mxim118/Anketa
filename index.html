@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкетирование: ИИ и успеваемость</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mu:#64708a;--bd:#dde3ee;--ac:#2563eb;--acl:#eaf1ff;--er:#c0392b;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:22px 18px;margin-top:14px;box-shadow:0 2px 10px rgba(20,40,90,.05);animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:1.6rem;margin:0 0 6px}h2{font-size:1.2rem;margin:4px 0 6px;line-height:1.35}
+.sub{color:var(--mu);margin:0 0 14px}.mu{color:var(--mu);font-size:.9rem}
+.tag{display:inline-block;background:var(--acl);color:var(--ac);border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600}
+.note{background:var(--acl);border-radius:12px;padding:12px 14px;margin:14px 0}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+fieldset{border:0;padding:0;margin:12px 0 0}
+.opt{display:flex;gap:12px;align-items:center;border:1.5px solid var(--bd);border-radius:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:.15s}
+.opt:hover{border-color:#a9bdf0}.opt:has(input:checked){border-color:var(--ac);background:var(--acl)}
+.opt input{width:20px;height:20px;accent-color:var(--ac);flex:none;margin:0}
+textarea,input[type=text]{width:100%;font:inherit;border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin-top:4px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:2px solid var(--ac);border-color:var(--ac)}
+.err{color:var(--er);min-height:1.3em;margin:8px 0 0;font-size:.92rem}
+.nav{display:flex;gap:10px;margin-top:14px}
+button{font:inherit;font-weight:600;border-radius:12px;padding:13px 20px;border:1.5px solid var(--ac);cursor:pointer;transition:.15s}
+.pri{background:var(--ac);color:#fff;flex:1}.pri:hover{background:#1d4fd0}.sec{background:#fff;color:var(--ac)}
+button:disabled{opacity:.55;cursor:wait}
+.rv{border-bottom:1px solid var(--bd);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.rv b{display:block;font-weight:600}.rv span{color:var(--mu);overflow-wrap:anywhere}
+.rv button{padding:6px 12px;font-size:.85rem;flex:none;background:#fff;color:var(--ac)}
+.ok{width:56px;height:56px;border-radius:50%;background:var(--acl);color:var(--ac);font-size:30px;display:grid;place-items:center;margin-bottom:12px}
+@media(min-width:700px){main{padding-top:40px}.card{padding:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="intro" class="card" hidden>
+  <span class="tag">Анонимно</span>
+  <h1 style="margin-top:10px">Анкетирование</h1>
+  <p class="sub">«Влияние искусственного интеллекта на успеваемость учащихся и их способность к критическому мышлению»</p>
+  <p>Привет! Предлагаем тебе принять участие в анонимном исследовании, посвящённом использованию нейросетей в учёбе. Анкета займёт около 5–7 минут. Здесь нет правильных или неправильных ответов — нам важно твоё мнение. Результаты будут использоваться исключительно в рамках индивидуального проекта.</p>
+  <div class="note"><b>Анкетирование анонимное.</b> Мы не собираем ФИО, почту, телефон и другие персональные данные.</div>
+  <div class="nav"><button class="pri" id="start">Начать</button></div>
+</section>
+
+<section id="quiz" class="card" hidden>
+  <div class="mu" id="prog"></div><div class="bar"><i id="barfill"></i></div>
+  <div id="qbox" style="margin-top:16px"></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="nav"><button class="sec" id="back">Назад</button><button class="pri" id="next">Далее</button></div>
+</section>
+
+<section id="review" class="card" hidden>
+  <h2>Проверь свои ответы</h2>
+  <p class="sub">Перед отправкой можно изменить любой ответ.</p>
+  <div id="rvlist"></div>
+  <p class="err" id="serr" role="alert"></p>
+  <div class="nav"><button class="sec" id="rback">Назад</button><button class="pri" id="send">Отправить</button></div>
+</section>
+
+<section id="done" class="card" hidden>
+  <div class="ok" aria-hidden="true">✓</div>
+  <h1>Спасибо за участие!</h1>
+  <p>Твои ответы успешно отправлены в рамках исследования. Благодарим за помощь в проведении индивидуального проекта!</p>
+  <p class="mu">Браузер не может сам подтвердить запись в таблицу, поэтому факт доставки проверяет автор проекта.</p>
+</section>
+
+<section id="already" class="card" hidden>
+  <h1>Спасибо!</h1>
+  <p>Ты уже прошёл это анкетирование. Спасибо за участие! Повторно отправить ответы с этого браузера нельзя.</p>
+</section>
+</main>
+
+<script>
+/* ===== НАСТРОЙКА: вставьте URL развёрнутого Web App (см. README) ===== */
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz4bOBu-z8E2DAl-Qnl5ojg10EUKU6a7inRbTDktlwGXmZWbEtxr9nj8_SIOvL-eYrvrg/exec";
+/* ====================================================================== */
+const DONE_KEY = "ai_survey_completed_v1", DRAFT_KEY = "ai_survey_draft_v1";
+const NONE = "Не пользуюсь нейросетями.";
+const BLOCKS = ["Блок 1. Общая информация","Блок 2. Способы использования нейросетей","Блок 3. Влияние на успеваемость и усвоение материала","Блок 4. Критическое мышление и самостоятельность","Блок 5. Отношение к использованию ИИ"];
+const Q = [
+{k:"grade",b:0,t:"В каком классе ты учишься?",o:["8 класс.","9 класс.","10 класс.","11 класс."]},
+{k:"usage",b:0,t:"Пользуешься ли ты нейросетями для выполнения учебных заданий?",o:["Да, регулярно.","Да, иногда.","Пробовал несколько раз.","Нет, не пользуюсь."]},
+{k:"freq",b:1,t:"Как часто ты используешь нейросети в учёбе?",o:["Каждый день.","Несколько раз в неделю.","Примерно раз в неделю.","Несколько раз в месяц.","Практически никогда.",NONE]},
+{k:"goals",b:1,t:"Для каких целей ты используешь нейросети?",multi:1,o:["Объяснение сложных тем.","Решение математических и физических задач.","Написание сочинений, докладов и других текстов.","Поиск информации.","Подготовка к контрольным и экзаменам.","Проверка собственных ответов.","Перевод иностранных текстов.","Выполнение домашнего задания целиком.","Другое","Не пользуюсь нейросетями."]},
+{k:"mode",b:1,t:"Как обычно ты используешь ответы нейросети?",o:["Использую как подсказку и самостоятельно выполняю задание.","Изучаю объяснение и пытаюсь разобраться в теме.","Проверяю с помощью ИИ уже готовое решение.","Использую ответ практически без изменений.","Копирую готовое решение целиком.",NONE]},
+{k:"perf",b:2,t:"Как ты оцениваешь влияние нейросетей на свою успеваемость?",o:["Значительно улучшилась.","Немного улучшилась.","Не изменилась.","Немного ухудшилась.","Значительно ухудшилась.","Не могу оценить.",NONE]},
+{k:"underst",b:2,t:"Помогают ли нейросети тебе лучше понимать изучаемый материал?",o:["Да, значительно помогают.","Скорее помогают.","Не оказывают заметного влияния.","Скорее мешают самостоятельному пониманию.","Значительно мешают.",NONE]},
+{k:"explain",b:2,t:"Бывает ли, что после получения готового ответа от нейросети ты не можешь самостоятельно объяснить решение или пересказать материал?",o:["Часто.","Иногда.","Редко.","Никогда.",NONE]},
+{k:"verify",b:3,t:"Проверяешь ли ты достоверность информации, которую предоставляет нейросеть?",o:["Всегда.","Часто.","Иногда.","Редко.","Никогда.",NONE]},
+{k:"errors",b:3,t:"Случалось ли тебе обнаруживать ошибки в ответах нейросети?",o:["Да, неоднократно.","Да, несколько раз.","Один раз.","Нет, не замечал.","Не могу оценить.",NONE]},
+{k:"unknown",b:3,t:"Что ты обычно делаешь, когда нейросеть предлагает решение незнакомой задачи?",o:["Сначала пытаюсь решить самостоятельно.","Изучаю решение и пытаюсь понять каждый шаг.","Сразу использую готовый ответ.","Сравниваю решение нейросети с другими источниками.","Другое",NONE]},
+{k:"indep",b:3,t:"Как ты считаешь, повлияло ли использование нейросетей на твою способность самостоятельно решать учебные задачи?",o:["Положительно.","Скорее положительно.","Никак не повлияло.","Скорее отрицательно.","Отрицательно.","Не могу оценить.",NONE]},
+{k:"attitude",b:4,t:"Считаешь ли ты, что школьникам следует разрешать использовать нейросети при выполнении учебных заданий?",o:["Да, без ограничений.","Да, но с определёнными ограничениями.","Только для поиска информации и объяснения тем.","Нет, использование ИИ в учёбе следует запретить.","Затрудняюсь ответить."]},
+{k:"cons",b:4,t:"Какой главный недостаток использования нейросетей в учёбе ты можешь выделить?",text:1}
+];
+const isOther = s => s === "Другое";
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const store = (s, f) => { try { return f(s); } catch (e) { return null; } };
+
+let step = 0, a = {}, other = {}, busy = false;
+
+function show(id) { ["intro","quiz","review","done","already"].forEach(s => $("#" + s).hidden = s !== id); window.scrollTo(0, 0); }
+function saveDraft() { store(sessionStorage, s => s.setItem(DRAFT_KEY, JSON.stringify({ step, a, other }))); }
+function loadDraft() {
+  const d = store(sessionStorage, s => JSON.parse(s.getItem(DRAFT_KEY) || "null"));
+  if (d && d.a) { a = d.a; other = d.other || {}; step = Math.min(+d.step || 0, Q.length); return true; }
+  return false;
+}
+function clearDraft() { store(sessionStorage, s => s.removeItem(DRAFT_KEY)); }
+
+function render() {
+  if (step >= Q.length) return renderReview();
+  const q = Q[step], box = $("#qbox");
+  box.replaceChildren();
+  $("#prog").textContent = "Вопрос " + (step + 1) + " из " + Q.length;
+  $("#barfill").style.width = (step / Q.length * 100) + "%";
+  $("#err").textContent = "";
+  $("#back").style.visibility = step ? "visible" : "hidden";
+  $("#next").textContent = step === Q.length - 1 ? "К проверке" : "Далее";
+  box.append(el("span", "tag", BLOCKS[q.b]));
+  const h = el("h2", null, q.t); h.style.marginTop = "10px";
+  box.append(h);
+  box.append(el("p", "mu", q.text ? "Необязательный вопрос" : (q.multi ? "Обязательный · можно выбрать несколько вариантов" : "Обязательный · один вариант ответа")));
+  if (q.text) {
+    const ta = el("textarea"); ta.rows = 4; ta.maxLength = 1000; ta.value = a[q.k] || ""; ta.setAttribute("aria-label", q.t);
+    ta.oninput = () => { a[q.k] = ta.value; saveDraft(); };
+    box.append(ta); return;
+  }
+  const fs = el("fieldset"), lg = el("legend", null, q.t); lg.style.cssText = "position:absolute;left:-9999px";
+  fs.append(lg);
+  const otherBox = el("div"); otherBox.hidden = true;
+  const oi = el("input"); oi.type = "text"; oi.maxLength = 300; oi.placeholder = "Напиши свой вариант"; oi.setAttribute("aria-label", "Свой вариант");
+  oi.oninput = () => { other[q.k] = oi.value; saveDraft(); };
+  otherBox.append(oi);
+  const cur = q.multi ? (a[q.k] || []) : a[q.k];
+  const sync = () => { const v = a[q.k]; otherBox.hidden = !(q.multi ? (v || []).some(isOther) : isOther(v)); oi.value = other[q.k] || ""; };
+  q.o.forEach(opt => {
+    const lab = el("label", "opt"), inp = el("input");
+    inp.type = q.multi ? "checkbox" : "radio"; inp.name = q.k; inp.value = opt;
+    inp.checked = q.multi ? cur.includes(opt) : cur === opt;
+    inp.onchange = () => {
+      if (q.multi) {
+        let v = a[q.k] || [];
+        if (inp.checked) v = opt === NONE ? [NONE] : v.filter(x => x !== NONE).concat(opt);
+        else v = v.filter(x => x !== opt);
+        a[q.k] = v;
+        fs.querySelectorAll("input").forEach(i => i.checked = v.includes(i.value));
+      } else a[q.k] = opt;
+      $("#err").textContent = ""; sync(); saveDraft();
+    };
+    lab.append(inp, el("span", null, opt));
+    fs.append(lab);
+  });
+  box.append(fs, otherBox); sync();
+}
+
+function check(q) {
+  if (q.text) return (a[q.k] || "").length > 1000 ? "Ответ слишком длинный." : "";
+  const v = a[q.k];
+  if (q.multi ? !(v && v.length) : !v) return "Выбери ответ, чтобы продолжить.";
+  if ((q.multi ? v.includes("Другое") : v === "Другое") && !(other[q.k] || "").trim()) return "Напиши свой вариант.";
+  return "";
+}
+function text(q) {
+  const v = a[q.k];
+  if (q.text) return (v || "").trim();
+  const f = x => isOther(x) ? "Другое: " + (other[q.k] || "").trim() : x;
+  return q.multi ? v.map(f).join("; ") : f(v);
+}
+
+function renderReview() {
+  show("review"); $("#serr").textContent = "";
+  const l = $("#rvlist"); l.replaceChildren();
+  Q.forEach((q, i) => {
+    const row = el("div", "rv"), d = el("div");
+    d.append(el("b", null, (i + 1) + ". " + q.t), el("span", null, (q.text ? text(q) : text(q)) || "— нет ответа —"));
+    const b = el("button", null, "Изменить"); b.onclick = () => { step = i; show("quiz"); render(); saveDraft(); };
+    row.append(d, b); l.append(row);
+  });
+}
+
+$("#start").onclick = () => { step = 0; show("quiz"); render(); };
+$("#back").onclick = () => { if (step > 0) { step--; render(); saveDraft(); } };
+$("#next").onclick = () => {
+  const e = check(Q[step]);
+  if (e) { $("#err").textContent = e; return; }
+  step++; saveDraft();
+  step >= Q.length ? renderReview() : render();
+};
+$("#rback").onclick = () => { step = Q.length - 1; show("quiz"); render(); };
+
+$("#send").onclick = async () => {
+  if (busy) return;
+  const bad = Q.findIndex(check);
+  if (bad >= 0) { step = bad; show("quiz"); render(); $("#err").textContent = check(Q[bad]); return; }
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(WEB_APP_URL)) { $("#serr").textContent = "Отправка временно недоступна. Сообщи автору проекта."; return; }
+  busy = true; const btn = $("#send"); btn.disabled = true; btn.textContent = "Отправляем…"; $("#serr").textContent = "";
+  const payload = {}; Q.forEach(q => payload[q.k] = text(q));
+  try {
+    await fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    store(localStorage, s => s.setItem(DONE_KEY, "1"));
+    clearDraft(); a = {}; other = {};
+    show("done");
+  } catch (e) {
+    $("#serr").textContent = "Не удалось отправить ответы. Проверь интернет и попробуй ещё раз.";
+    busy = false; btn.disabled = false; btn.textContent = "Отправить";
+  }
+};
+
+(function init() {
+  if (store(localStorage, s => s.getItem(DONE_KEY))) return show("already");
+  if (loadDraft()) { show("quiz"); render(); } else show("intro");
+})();
+</script>
+</body>
+</html>
